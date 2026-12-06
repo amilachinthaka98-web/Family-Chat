@@ -3,55 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ChatMe" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2310b981'/%3E%3Ctext x='50' y='67' font-size='56' text-anchor='middle'%3E💬%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2310b981'/%3E%3Ctext x='50' y='67' font-size='56' text-anchor='middle'%3E💬%3C/text%3E%3C/svg%3E" />
   <title>ChatMe - Family Chat</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
-      --primary: #10b981;
-      --primary-dark: #059669;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --danger: #ef4444;
-      --border: rgba(255,255,255,0.09);
-      --msg-them: #1e293b;
-      --msg-me: #059669;
-      --seen: #38bdf8;
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #334155;
+      --primary: #10b981; --primary-dark: #059669; --text: #f8fafc;
+      --muted: #94a3b8; --danger: #ef4444; --border: rgba(255,255,255,0.09);
+      --msg-them: #1e293b; --msg-me: #059669; --seen: #38bdf8;
     }
     body.light {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: rgba(15,23,42,0.1);
-      --msg-them: #ffffff;
-      --msg-me: #10b981;
-      --seen: #fef08a;
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --border: rgba(15,23,42,0.1);
+      --msg-them: #ffffff; --msg-me: #10b981; --seen: #fef08a;
     }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif; }
     html, body { height: 100%; width: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
-    .app {
-      display: flex; flex-direction: column; height: 100%; width: 100%;
-      max-width: 540px; margin: 0 auto; background: var(--bg); position: relative;
-    }
+    .app { display: flex; flex-direction: column; height: 100dvh; height: 100%; width: 100%; max-width: 540px; margin: 0 auto; background: var(--bg); position: relative; }
     .screen { display: none; flex-direction: column; height: 100%; width: 100%; }
     .screen.active { display: flex; }
 
-    /* Toast */
     .toast {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-140px);
       background: var(--surface); border: 1px solid var(--primary); color: var(--text);
       padding: 12px 16px; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-      z-index: 9999; width: calc(100% - 28px); max-width: 460px;
-      display: flex; align-items: center; gap: 12px;
+      z-index: 9999; width: calc(100% - 28px); max-width: 460px; display: flex; align-items: center; gap: 12px;
       transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); cursor: pointer;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
@@ -59,14 +41,12 @@
     .toast-title { font-weight: 700; font-size: 14px; }
     .toast-body { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Auth */
     .auth-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 20px; overflow-y: auto; }
     .brand { text-align: center; margin-bottom: 24px; }
     .brand-icon {
-      width: 68px; height: 68px; margin: 0 auto 12px;
-      background: linear-gradient(135deg, var(--primary), #3b82f6);
-      border-radius: 20px; display: flex; align-items: center; justify-content: center;
-      font-size: 32px; box-shadow: 0 10px 25px rgba(16,185,129,0.28);
+      width: 68px; height: 68px; margin: 0 auto 12px; background: linear-gradient(135deg, var(--primary), #3b82f6);
+      border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 32px;
+      box-shadow: 0 10px 25px rgba(16,185,129,0.28);
     }
     .brand h1 { font-size: 26px; font-weight: 800; }
     .brand p { font-size: 13px; color: var(--muted); margin-top: 4px; }
@@ -76,60 +56,28 @@
     .tab-btn.active { background: var(--primary); color: #fff; }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    .field input {
-      width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 15px; outline: none;
-    }
+    .field input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
     .field input:focus { border-color: var(--primary); }
     .hint { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
-    .btn {
-      width: 100%; padding: 14px; border: none; border-radius: 12px;
-      background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px;
-    }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; }
     .btn:disabled { opacity: 0.6; }
-    .err-msg {
-      color: #fca5a5; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.3);
-      padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none; line-height: 1.45;
-    }
-    .conn-status {
-      text-align: center; margin-top: 14px; font-size: 12px; color: var(--muted);
-      padding: 8px 12px; border-radius: 10px; background: rgba(128,128,128,0.08); line-height: 1.45;
-    }
+    .err-msg { color: #fca5a5; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.3); padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none; line-height: 1.45; }
+    .conn-status { text-align: center; margin-top: 14px; font-size: 12px; color: var(--muted); padding: 8px 12px; border-radius: 10px; background: rgba(128,128,128,0.08); line-height: 1.45; }
 
-    /* Header */
-    .header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0;
-    }
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .icon-btn {
-      background: var(--surface-2); border: none; color: var(--text);
-      width: 38px; height: 38px; border-radius: 11px; font-size: 17px;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-    }
+    .icon-btn { background: var(--surface-2); border: none; color: var(--text); width: 38px; height: 38px; border-radius: 11px; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .header-title { font-size: 16.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-sub { font-size: 11.5px; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Users List */
     .search-box { padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg); flex-shrink: 0; }
-    .search-box input {
-      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 14px; outline: none;
-    }
+    .search-box input { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; outline: none; }
     .users-list { flex: 1; overflow-y: auto; padding: 8px 10px; }
     .user-item { display: flex; align-items: center; gap: 12px; padding: 12px 10px; border-radius: 14px; cursor: pointer; }
     .user-item:active { background: var(--surface); }
     .avatar-wrap { position: relative; flex-shrink: 0; }
-    .avatar {
-      width: 46px; height: 46px; border-radius: 50%;
-      background: linear-gradient(135deg, #10b981, #0ea5e9);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 18px; color: #fff; text-transform: uppercase;
-    }
-    .online-dot {
-      position: absolute; bottom: 1px; right: 1px; width: 12px; height: 12px;
-      border-radius: 50%; background: #22c55e; border: 2px solid var(--bg); display: none;
-    }
+    .avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #0ea5e9); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: #fff; text-transform: uppercase; }
+    .online-dot { position: absolute; bottom: 1px; right: 1px; width: 12px; height: 12px; border-radius: 50%; background: #22c55e; border: 2px solid var(--bg); display: none; }
     .online-dot.on { display: block; }
     .user-info { flex: 1; min-width: 0; }
     .user-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
@@ -137,144 +85,65 @@
     .user-time { font-size: 11px; color: var(--muted); }
     .user-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .user-last { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .badge {
-      background: var(--primary); color: #fff; font-size: 11px; font-weight: 700;
-      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
+    .badge { background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; line-height: 1.6; }
 
-    /* Chat Area */
     .chat-body-wrap { flex: 1; position: relative; display: flex; flex-direction: column; min-height: 0; }
-    .messages {
-      flex: 1; overflow-y: auto; padding: 14px 12px 12px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .date-sep {
-      align-self: center; background: var(--surface-2); color: var(--muted);
-      font-size: 11px; padding: 4px 10px; border-radius: 10px; margin: 6px 0;
-    }
+    .messages { flex: 1; overflow-y: auto; padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .date-sep { align-self: center; background: var(--surface-2); color: var(--muted); font-size: 11px; padding: 4px 10px; border-radius: 10px; margin: 6px 0; }
     .msg-row { display: flex; flex-direction: column; max-width: 80%; }
     .msg-row.me { align-self: flex-end; align-items: flex-end; }
     .msg-row.them { align-self: flex-start; align-items: flex-start; }
 
-    .msg {
-      padding: 9px 12px 7px; border-radius: 16px; font-size: 14.5px; line-height: 1.45;
-      word-wrap: break-word; cursor: pointer; user-select: none; position: relative;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
-    }
+    .msg { padding: 9px 12px 7px; border-radius: 16px; font-size: 14.5px; line-height: 1.45; word-wrap: break-word; cursor: pointer; user-select: none; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
     .msg.me { background: var(--msg-me); color: #fff; border-bottom-right-radius: 4px; }
     .msg.them { background: var(--msg-them); color: var(--text); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
     .msg-fwd { font-size: 11px; opacity: 0.8; font-style: italic; margin-bottom: 3px; }
-    .msg-quote {
-      background: rgba(0,0,0,0.16); border-left: 3px solid #34d399;
-      padding: 5px 8px; border-radius: 6px; margin-bottom: 6px; font-size: 12px;
-    }
+    .msg-quote { background: rgba(0,0,0,0.16); border-left: 3px solid #34d399; padding: 5px 8px; border-radius: 6px; margin-bottom: 6px; font-size: 12px; }
     .msg-quote-user { font-weight: 700; font-size: 11px; margin-bottom: 1px; }
     .msg-quote-text { opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
     .msg-deleted { font-style: italic; opacity: 0.72; font-size: 13.5px; }
-    .msg-meta {
-      display: flex; align-items: center; justify-content: flex-end; gap: 4px;
-      font-size: 10px; opacity: 0.78; margin-top: 4px;
-    }
+    .msg-meta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 10px; opacity: 0.78; margin-top: 4px; }
     .ticks { font-weight: 700; letter-spacing: -1px; }
     .ticks.seen { color: var(--seen); opacity: 1; }
     .msg-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; padding: 0 4px; }
-    .react-pill {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 2px 7px; font-size: 12px; cursor: pointer;
-    }
+    .react-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2px 7px; font-size: 12px; cursor: pointer; }
     .react-pill.mine { border-color: var(--primary); background: rgba(16,185,129,0.16); }
 
-    .scroll-bottom-btn {
-      position: absolute; bottom: 14px; right: 14px; width: 38px; height: 38px;
-      border-radius: 50%; border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 17px; display: none; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3); cursor: pointer; z-index: 10;
-    }
+    .scroll-bottom-btn { position: absolute; bottom: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 17px; display: none; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); cursor: pointer; z-index: 10; }
 
-    /* Reply & Emoji Bars */
-    .reply-bar {
-      display: none; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 14px; background: var(--surface); border-top: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-    }
+    .reply-bar { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: var(--surface); border-top: 1px solid var(--border); border-left: 4px solid var(--primary); }
     .reply-bar.show { display: flex; }
     .reply-bar-info { min-width: 0; flex: 1; }
     .reply-bar-title { font-size: 12px; font-weight: 700; color: var(--primary); }
     .reply-bar-text { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .emoji-bar {
-      display: none; flex-wrap: wrap; gap: 6px; padding: 8px 12px;
-      background: var(--surface); border-top: 1px solid var(--border); justify-content: space-around;
-    }
+    .emoji-bar { display: none; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: var(--surface); border-top: 1px solid var(--border); justify-content: space-around; }
     .emoji-bar.show { display: flex; }
     .emoji-btn { background: transparent; border: none; font-size: 22px; padding: 4px; cursor: pointer; }
 
-    .chat-input-bar {
-      display: flex; align-items: center; gap: 8px; padding: 9px 10px;
-      background: var(--surface); border-top: 1px solid var(--border); flex-shrink: 0;
-    }
-    .chat-input-bar input {
-      flex: 1; padding: 11px 14px; border-radius: 22px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 15px; outline: none;
-    }
-    .send-btn {
-      width: 42px; height: 42px; border-radius: 50%; border: none;
-      background: var(--primary); color: #fff; font-size: 18px;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-    }
+    .chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: var(--surface); border-top: 1px solid var(--border); flex-shrink: 0; }
+    .chat-input-bar input { flex: 1; padding: 11px 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
+    .send-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .send-btn:disabled { opacity: 0.5; }
 
-    /* Bottom Action Sheet & Forward Modal */
-    .overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 9000;
-      display: none; align-items: flex-end; justify-content: center;
-    }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 9000; display: none; align-items: flex-end; justify-content: center; }
     .overlay.show { display: flex; }
     .overlay.center { align-items: center; padding: 16px; }
-
-    .sheet {
-      width: 100%; max-width: 540px; background: var(--surface);
-      border-top-left-radius: 22px; border-top-right-radius: 22px;
-      padding: 14px 16px 22px; border-top: 1px solid var(--border);
-      animation: slideUp 0.18s ease-out;
-    }
+    .sheet { width: 100%; max-width: 540px; background: var(--surface); border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 14px 16px 22px; border-top: 1px solid var(--border); animation: slideUp 0.18s ease-out; }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .sheet-reacts {
-      display: flex; justify-content: space-around; padding: 8px 4px 14px;
-      border-bottom: 1px solid var(--border); margin-bottom: 10px;
-    }
-    .sheet-react-btn {
-      font-size: 26px; background: var(--bg); border: 1px solid var(--border);
-      width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
-    }
-    .sheet-btn {
-      width: 100%; text-align: left; background: transparent; border: none;
-      color: var(--text); font-size: 15px; font-weight: 600; padding: 13px 10px;
-      border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px;
-    }
+    .sheet-reacts { display: flex; justify-content: space-around; padding: 8px 4px 14px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+    .sheet-react-btn { font-size: 26px; background: var(--bg); border: 1px solid var(--border); width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
+    .sheet-btn { width: 100%; text-align: left; background: transparent; border: none; color: var(--text); font-size: 15px; font-weight: 600; padding: 13px 10px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
     .sheet-btn:active { background: var(--surface-2); }
     .sheet-btn.danger { color: #f87171; }
 
-    .modal-box {
-      width: 100%; max-width: 440px; max-height: 80vh; background: var(--surface);
-      border-radius: 20px; border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden;
-    }
-    .modal-head {
-      padding: 14px 16px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
-    }
+    .modal-box { width: 100%; max-width: 440px; max-height: 80vh; background: var(--surface); border-radius: 20px; border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+    .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
     .modal-list { flex: 1; overflow-y: auto; padding: 8px 12px; }
-    .fwd-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 8px; border-radius: 12px; cursor: pointer;
-    }
+    .fwd-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px; border-radius: 12px; cursor: pointer; }
     .fwd-item:active { background: var(--surface-2); }
-    .fwd-check {
-      width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--muted);
-      display: flex; align-items: center; justify-content: center; font-size: 13px; color: #fff;
-    }
+    .fwd-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center; font-size: 13px; color: #fff; }
     .fwd-check.checked { background: var(--primary); border-color: var(--primary); }
     .modal-foot { padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
   </style>
@@ -438,10 +307,29 @@
 
   </div>
 
-  <script>
-    const DB_URL = "https://family-chat-4da71-default-rtdb.asia-southeast1.firebasedatabase.app";
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
-    // App State
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAJx5VP9X69J-JyHHWs1Oawm74JpjhNrcI",
+      authDomain: "family-chat-4da71.firebaseapp.com",
+      databaseURL: "https://family-chat-4da71-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "family-chat-4da71",
+      storageBucket: "family-chat-4da71.firebasestorage.app",
+      messagingSenderId: "236159273759",
+      appId: "1:236159273759:web:41fb5cde52bc5450a73e2a",
+      measurementId: "G-KKYY73L5BR"
+    };
+
+    let db = null;
+    const sdkReady = typeof firebase !== "undefined";
+    if (sdkReady) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.database();
+    }
+
     let authMode = "login";
     let currentUser = null;
     let activeChatUser = null;
@@ -450,20 +338,14 @@
     let currentMessages = {};
     let seenMsgIds = new Set();
     let initialChatsLoaded = false;
-    let homeTimer = null;
-    let chatTimer = null;
-    let lastRenderedUsersSig = "";
+    let chatMsgsRef = null, typingRef = null, readRef = null;
+    let currentTypingTs = 0, currentOtherReadAt = 0;
     let lastRenderedChatSig = "";
-    let toastTimer = null;
-    let toastTargetUser = null;
-    let selectedMsg = null;
-    let replyingTo = null;
-    let forwardMsgText = "";
-    let forwardSelectedUsers = new Set();
-    let lastTypingPing = 0;
-    let localHiddenVersion = 0;
+    let toastTimer = null, toastTargetUser = null;
+    let selectedMsg = null, replyingTo = null;
+    let forwardMsgText = "", forwardSelectedUsers = new Set();
+    let lastTypingPing = 0, localHiddenVersion = 0;
 
-    // Elements
     const authScreen = document.getElementById("authScreen");
     const homeScreen = document.getElementById("homeScreen");
     const chatScreen = document.getElementById("chatScreen");
@@ -488,30 +370,26 @@
     const replyBar = document.getElementById("replyBar");
     const emojiBar = document.getElementById("emojiBar");
     const scrollBottomBtn = document.getElementById("scrollBottomBtn");
-
-    // Theme Setup
     const themeBtn = document.getElementById("themeBtn");
+
+    function withTimeout(promise, ms = 10000) {
+      return Promise.race([
+        promise,
+        new Promise((_, rej) => setTimeout(() => rej(new Error("සම්බන්ධ වීම ප්‍රමාදයි! අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.")), ms))
+      ]);
+    }
+
     function applyTheme(theme) {
-      if (theme === "light") {
-        document.body.classList.add("light");
-        themeBtn.textContent = "☀️";
-      } else {
-        document.body.classList.remove("light");
-        themeBtn.textContent = "🌙";
-      }
+      document.body.classList.toggle("light", theme === "light");
+      themeBtn.textContent = theme === "light" ? "☀️" : "🌙";
       localStorage.setItem("chatme_theme", theme);
     }
     applyTheme(localStorage.getItem("chatme_theme") || "dark");
-    themeBtn.addEventListener("click", () => {
-      applyTheme(document.body.classList.contains("light") ? "dark" : "light");
-    });
+    themeBtn.addEventListener("click", () => applyTheme(document.body.classList.contains("light") ? "dark" : "light"));
 
-    // Local Hidden Messages (Delete for Me)
     function getHiddenSet() {
-      try {
-        const raw = localStorage.getItem("chatme_hidden_" + currentUser);
-        return new Set(raw ? JSON.parse(raw) : []);
-      } catch (e) { return new Set(); }
+      try { return new Set(JSON.parse(localStorage.getItem("chatme_hidden_" + currentUser) || "[]")); }
+      catch (e) { return new Set(); }
     }
     function hideMsgLocally(msgIds) {
       const s = getHiddenSet();
@@ -520,105 +398,40 @@
       localHiddenVersion++;
     }
 
-    // XHR + Fetch Network Layer
-    function xhrRequest(url, method, bodyStr) {
-      return new Promise((resolve, reject) => {
-        try {
-          const xhr = new XMLHttpRequest();
-          xhr.open(method, url, true);
-          xhr.timeout = 12000;
-          if (bodyStr !== null) xhr.setRequestHeader("Content-Type", "text/plain;charset=UTF-8");
-          xhr.onload = function () {
-            let data = null;
-            try { data = JSON.parse(xhr.responseText); } catch (e) {}
-            if (xhr.status >= 200 && xhr.status < 300) resolve(data);
-            else if (xhr.status === 401 || xhr.status === 403) reject(new Error("Firebase Rules අගුළු දමා ඇත!"));
-            else reject(new Error((data && data.error) || ("Server දෝෂය: " + xhr.status)));
-          };
-          xhr.onerror = () => reject(new Error("XHR_NETWORK_FAIL"));
-          xhr.ontimeout = () => reject(new Error("අන්තර්ජාල සම්බන්ධතාවය ප්‍රමාද වැඩියි."));
-          xhr.send(bodyStr);
-        } catch (e) { reject(new Error("XHR_NETWORK_FAIL")); }
-      });
-    }
-
-    async function fbRequest(path, method = "GET", body = null, query = "") {
-      const url = DB_URL + "/" + path + ".json" + (query ? "?" + query : "");
-      const bodyStr = body !== null ? JSON.stringify(body) : null;
-      try {
-        return await xhrRequest(url, method, bodyStr);
-      } catch (err) {
-        if (err && err.message === "XHR_NETWORK_FAIL") {
-          try {
-            const opts = { method };
-            if (bodyStr !== null) {
-              opts.headers = { "Content-Type": "text/plain;charset=UTF-8" };
-              opts.body = bodyStr;
-            }
-            const res = await fetch(url, opts);
-            const data = await res.json().catch(() => null);
-            if (!res.ok) throw new Error((data && data.error) || ("Server දෝෂය: " + res.status));
-            return data;
-          } catch (fetchErr) {
-            throw new Error("අන්තර්ජාල සම්බන්ධතාවය අවහිර වී ඇත (AppMint හි Offline Mode / AdBlock OFF කර ඇතිදැයි බලන්න).");
-          }
-        }
-        throw err;
-      }
-    }
-
-    const fbGet = (path, query = "") => fbRequest(path, "GET", null, query);
-    const fbPut = (path, data) => fbRequest(path, "PUT", data);
-    const fbPost = (path, data) => fbRequest(path, "POST", data);
-    const fbPatch = (path, data) => fbRequest(path, "PATCH", data);
-    const fbDel = (path) => fbRequest(path, "DELETE");
-
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
     }
-
     function formatTime(ts) {
       if (!ts) return "";
       const d = new Date(ts);
       let h = d.getHours();
       const m = String(d.getMinutes()).padStart(2, "0");
       const ampm = h >= 12 ? "PM" : "AM";
-      h = h % 12 || 12;
-      return h + ":" + m + " " + ampm;
+      return (h % 12 || 12) + ":" + m + " " + ampm;
     }
-
     function formatDateLabel(ts) {
       if (!ts) return "";
-      const d = new Date(ts);
-      const today = new Date();
-      const yesterday = new Date(Date.now() - 86400000);
+      const d = new Date(ts), today = new Date(), yesterday = new Date(Date.now() - 86400000);
       if (d.toDateString() === today.toDateString()) return "අද";
       if (d.toDateString() === yesterday.toDateString()) return "ඊයේ";
       return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate();
     }
-
     function getChatId(u1, u2) { return [u1, u2].sort().join("__"); }
 
     function sha256(str) {
       let bytes;
-      if (typeof TextEncoder !== "undefined") {
-        bytes = new TextEncoder().encode(str);
-      } else {
+      if (typeof TextEncoder !== "undefined") bytes = new TextEncoder().encode(str);
+      else {
         const utf8 = unescape(encodeURIComponent(str));
         bytes = new Uint8Array(utf8.length);
         for (let i = 0; i < utf8.length; i++) bytes[i] = utf8.charCodeAt(i);
       }
-      const l = bytes.length * 8;
-      const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+      const l = bytes.length * 8, paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
       const buf = new Uint8Array(paddedLen);
-      buf.set(bytes);
-      buf[bytes.length] = 0x80;
+      buf.set(bytes); buf[bytes.length] = 0x80;
       const view = new DataView(buf.buffer);
       view.setUint32(paddedLen - 4, l >>> 0, false);
       view.setUint32(paddedLen - 8, Math.floor(l / 0x100000000), false);
-
       const K = [
         0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
         0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
@@ -630,8 +443,7 @@
         0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
       ];
       let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
-      const w = new Uint32Array(64);
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n)), w = new Uint32Array(64);
       for (let i = 0; i < paddedLen; i += 64) {
         for (let t = 0; t < 16; t++) w[t] = view.getUint32(i + t * 4, false);
         for (let t = 16; t < 64; t++) {
@@ -641,14 +453,11 @@
         }
         let [a, b, c, d, e, f, g, h] = H;
         for (let t = 0; t < 64; t++) {
-          const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
-          const ch = (e & f) ^ (~e & g);
+          const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e), ch = (e & f) ^ (~e & g);
           const temp1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
-          const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
-          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a), maj = (a & b) ^ (a & c) ^ (b & c);
           const temp2 = (S0 + maj) >>> 0;
-          h = g; g = f; f = e; e = (d + temp1) >>> 0;
-          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0; d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
         }
         H = [(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
       }
@@ -659,11 +468,8 @@
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        const ctx = new AudioCtx(), osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(880, ctx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(580, ctx.currentTime + 0.14);
         gain.gain.setValueAtTime(0.15, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
@@ -671,15 +477,11 @@
         osc.start(); osc.stop(ctx.currentTime + 0.18);
       } catch (e) {}
     }
-
     function requestNotifPermission() {
       try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
     }
     function registerPushUser(username) {
-      try {
-        window.WebToApk?.setPushUser?.(username);
-        window.AppMint?.setPushUser?.(username);
-      } catch (e) {}
+      try { window.WebToApk?.setPushUser?.(username); window.AppMint?.setPushUser?.(username); } catch (e) {}
     }
     function sendRemotePush(toUser, title, body) {
       try {
@@ -689,7 +491,6 @@
         else if (window.WebToApk?.notifyUser) window.WebToApk.notifyUser(toUser, JSON.stringify(payload));
       } catch (e) {}
     }
-
     function showToast(title, body, targetUser = null) {
       toastTargetUser = targetUser;
       document.getElementById("toastTitle").textContent = title;
@@ -698,7 +499,6 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
     }
-
     function showDeviceNotification(fromUser, text) {
       playPingSound();
       try { navigator.vibrate?.([100, 50, 100]); } catch (e) {}
@@ -709,7 +509,6 @@
       } catch (e) {}
       showToast("@" + fromUser, text, fromUser);
     }
-
     toastEl.addEventListener("click", () => {
       toastEl.classList.remove("show");
       if (toastTargetUser && currentUser) openChat(toastTargetUser);
@@ -720,7 +519,6 @@
       screenEl.classList.add("active");
     }
 
-    // Auth Logic
     function setAuthMode(mode) {
       authMode = mode;
       authError.style.display = "none";
@@ -732,12 +530,16 @@
     }
     tabLogin.addEventListener("click", () => setAuthMode("login"));
     tabRegister.addEventListener("click", () => setAuthMode("register"));
-
     function showAuthError(msg) { authError.textContent = msg; authError.style.display = "block"; }
 
     async function checkConnection() {
+      if (!sdkReady) {
+        connStatus.style.color = "#fca5a5";
+        connStatus.textContent = "🔴 Firebase SDK load වීම අසාර්ථකයි. අන්තර්ජාලය පරීක්ෂා කරන්න.";
+        return;
+      }
       try {
-        await fbGet("users", "shallow=true");
+        await withTimeout(db.ref("users").limitToFirst(1).once("value"), 10000);
         connStatus.style.color = "#34d399";
         connStatus.textContent = "🟢 Database සම්බන්ධයි! දැන් Register හෝ Login විය හැක.";
       } catch (err) {
@@ -749,40 +551,36 @@
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       authError.style.display = "none";
+      if (!db) { showAuthError("Firebase SDK load වී නැත."); return; }
+
       const rawUser = usernameInput.value.trim().toLowerCase();
       const pass = passwordInput.value;
-
-      if (!/^[a-z0-9_]{3,20}$/.test(rawUser)) {
-        showAuthError("Username එකට ඉංග්‍රීසි කුඩා අකුරු, ඉලක්කම් සහ _ පමණක් (අකුරු 3-20) යොදන්න.");
-        return;
-      }
-      if (pass.length < 4) {
-        showAuthError("Password එක අවම අකුරු 4ක් වත් විය යුතුය.");
-        return;
-      }
+      if (!/^[a-z0-9_]{3,20}$/.test(rawUser)) { showAuthError("Username එකට ඉංග්‍රීසි කුඩා අකුරු, ඉලක්කම් සහ _ පමණක් (අකුරු 3-20) යොදන්න."); return; }
+      if (pass.length < 4) { showAuthError("Password එක අවම අකුරු 4ක් වත් විය යුතුය."); return; }
 
       authSubmitBtn.disabled = true;
       authSubmitBtn.textContent = "රැඳී සිටින්න...";
 
       try {
-        const existing = await fbGet("users/" + rawUser);
+        const userRef = db.ref("users/" + rawUser);
+        const snap = await withTimeout(userRef.once("value"), 12000);
         const passHash = sha256(rawUser + ":" + pass);
 
         if (authMode === "register") {
-          if (existing !== null) showAuthError("මෙම Username එක දැනටමත් භාවිතයේ ඇත. වෙනත් එකක් තෝරන්න.");
+          if (snap.exists()) showAuthError("මෙම Username එක දැනටමත් භාවිතයේ ඇත.");
           else {
-            await fbPut("users/" + rawUser, {
-              username: rawUser, passwordHash: passHash, createdAt: Date.now(), lastSeen: Date.now()
-            });
+            await withTimeout(userRef.set({
+              username: rawUser, passwordHash: passHash, createdAt: Date.now(), lastSeen: Date.now(), online: true
+            }), 12000);
             completeLogin(rawUser);
           }
         } else {
-          if (existing === null) showAuthError("මෙම Username එක ලියාපදිංචි වී නැත.");
-          else if (existing.passwordHash !== passHash) showAuthError("Password එක වැරදියි.");
+          if (!snap.exists()) showAuthError("මෙම Username එක ලියාපදිංචි වී නැත.");
+          else if (snap.val().passwordHash !== passHash) showAuthError("Password එක වැරදියි.");
           else completeLogin(rawUser);
         }
       } catch (err) {
-        showAuthError("දෝෂයක් ඇතිවිය: " + (err.message || err));
+        showAuthError("දෝෂයක්: " + (err.message || err));
       } finally {
         authSubmitBtn.disabled = false;
         authSubmitBtn.textContent = authMode === "login" ? "ලොග් වෙන්න" : "ලියාපදිංචි වෙන්න";
@@ -790,6 +588,7 @@
     });
 
     function completeLogin(username) {
+      if (!db) return;
       currentUser = username;
       localStorage.setItem("chatme_user", username);
       document.getElementById("myUsernameLabel").textContent = "@" + username;
@@ -797,18 +596,21 @@
       requestNotifPermission();
       registerPushUser(username);
       showScreen(homeScreen);
-      startHomePolling();
+      startRealtimeListeners();
     }
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
-      clearInterval(homeTimer); clearInterval(chatTimer);
-      homeTimer = null; chatTimer = null;
+      if (db && currentUser) {
+        db.ref("users/" + currentUser).update({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+        db.ref("users").off();
+        db.ref("userChats/" + currentUser).off();
+      }
+      detachChatListeners();
       registerPushUser("");
       localStorage.removeItem("chatme_user");
       currentUser = null; activeChatUser = null;
       allUsers = {}; userChats = {}; currentMessages = {};
-      seenMsgIds.clear(); initialChatsLoaded = false;
-      lastRenderedUsersSig = ""; lastRenderedChatSig = "";
+      seenMsgIds.clear(); initialChatsLoaded = false; lastRenderedChatSig = "";
       passwordInput.value = "";
       showScreen(authScreen);
       checkConnection();
@@ -819,44 +621,52 @@
       showDeviceNotification("ChatMe", "Notifications සක්‍රීයයි!");
     });
 
-    // Home Polling & Presence
-    async function syncHome() {
-      if (!currentUser) return;
-      try {
-        fbPatch("users/" + currentUser, { lastSeen: Date.now() }).catch(() => {});
-        const [usersData, chatsData] = await Promise.all([
-          fbGet("users"),
-          fbGet("userChats/" + currentUser)
-        ]);
-        allUsers = usersData || {};
-        userChats = chatsData || {};
+    function startRealtimeListeners() {
+      if (!db || !currentUser) return;
 
-        if (!initialChatsLoaded) {
-          Object.values(userChats).forEach(c => { if (c && c.msgId) seenMsgIds.add(c.msgId); });
-          initialChatsLoaded = true;
-        } else {
-          Object.values(userChats).forEach(data => {
-            if (data && data.from !== currentUser && data.msgId && !seenMsgIds.has(data.msgId)) {
-              seenMsgIds.add(data.msgId);
-              if (activeChatUser !== data.from || document.hidden) {
-                showDeviceNotification(data.from, data.lastMessage || "නව පණිවිඩයක්");
-              }
-            }
-          });
+      const myStatusRef = db.ref("users/" + currentUser);
+      db.ref(".info/connected").on("value", (snap) => {
+        if (snap.val() === true && currentUser) {
+          myStatusRef.child("online").onDisconnect().set(false);
+          myStatusRef.child("lastSeen").onDisconnect().set(firebase.database.ServerValue.TIMESTAMP);
+          myStatusRef.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP });
         }
-        renderUsersList();
-      } catch (e) {}
-    }
+      });
 
-    function startHomePolling() {
-      clearInterval(homeTimer);
-      syncHome();
-      homeTimer = setInterval(syncHome, 2500);
+      db.ref("users").on("value", (snap) => {
+        allUsers = snap.val() || {};
+        renderUsersList();
+        if (activeChatUser) updateChatHeaderStatus();
+      });
+
+      const myChatsRef = db.ref("userChats/" + currentUser);
+      myChatsRef.once("value").then((snap) => {
+        userChats = snap.val() || {};
+        Object.values(userChats).forEach(c => { if (c && c.msgId) seenMsgIds.add(c.msgId); });
+        initialChatsLoaded = true;
+        renderUsersList();
+
+        const handleIncoming = (childSnap) => {
+          const other = childSnap.key, data = childSnap.val();
+          userChats[other] = data;
+          renderUsersList();
+          if (initialChatsLoaded && data && data.from !== currentUser && data.msgId && !seenMsgIds.has(data.msgId)) {
+            seenMsgIds.add(data.msgId);
+            if (activeChatUser !== data.from || document.hidden) {
+              showDeviceNotification(data.from, data.lastMessage || "නව පණිවිඩයක්");
+            }
+          }
+        };
+        myChatsRef.on("child_added", handleIncoming);
+        myChatsRef.on("child_changed", handleIncoming);
+      });
     }
 
     function isUserOnline(u) {
-      const ls = allUsers[u] && allUsers[u].lastSeen;
-      return ls && (Date.now() - ls) < 20000;
+      const info = allUsers[u];
+      if (!info) return false;
+      if (info.online === true) return true;
+      return info.lastSeen && (Date.now() - info.lastSeen) < 25000;
     }
 
     function renderUsersList() {
@@ -868,10 +678,6 @@
         return tb !== ta ? tb - ta : a.localeCompare(b);
       });
 
-      const sig = q + "::" + JSON.stringify(usernames.map(u => [u, isUserOnline(u), userChats[u]]));
-      if (sig === lastRenderedUsersSig) return;
-      lastRenderedUsersSig = sig;
-
       if (usernames.length === 0) {
         usersList.innerHTML = '<div class="empty-state">වෙනත් පරිශීලකයින් හමු නොවීය.<br>මිතුරන්ටත් Register වෙන්න කියන්න!</div>';
         return;
@@ -882,12 +688,11 @@
         const lastMsg = (chat && chat.lastMessage) ? escapeHtml(chat.lastMessage) : "මැසේජ් එකක් යවන්න tap කරන්න";
         const timeStr = (chat && chat.timestamp) ? formatTime(chat.timestamp) : "";
         const unread = (chat && chat.unreadCount > 0) ? `<span class="badge">${chat.unreadCount}</span>` : "";
-        const onlineCls = isUserOnline(u) ? "on" : "";
         return `
           <div class="user-item" data-username="${escapeHtml(u)}">
             <div class="avatar-wrap">
               <div class="avatar">${escapeHtml(u[0])}</div>
-              <span class="online-dot ${onlineCls}"></span>
+              <span class="online-dot ${isUserOnline(u) ? "on" : ""}"></span>
             </div>
             <div class="user-info">
               <div class="user-top">
@@ -899,8 +704,7 @@
                 ${unread}
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
@@ -910,325 +714,239 @@
       if (item) openChat(item.getAttribute("data-username"));
     });
 
-    // Chat Sync & Render
-    async function clearUnreadIfNeeded(targetUser) {
-      if (currentUser && userChats[targetUser] && userChats[targetUser].unreadCount > 0) {
+    function clearUnreadIfNeeded(targetUser) {
+      if (db && currentUser && userChats[targetUser] && userChats[targetUser].unreadCount > 0) {
         userChats[targetUser].unreadCount = 0;
-        fbPatch("userChats/" + currentUser + "/" + targetUser, { unreadCount: 0 }).catch(() => {});
+        db.ref("userChats/" + currentUser + "/" + targetUser + "/unreadCount").set(0).catch(() => {});
       }
     }
 
-    async function syncChat() {
-      if (!currentUser || !activeChatUser) return;
-      const target = activeChatUser;
-      const chatId = getChatId(currentUser, target);
-
-      try {
-        const [msgsObj, typingTs, readObj] = await Promise.all([
-          fbGet("chats/" + chatId + "/messages"),
-          fbGet("typing/" + chatId + "/" + target).catch(() => null),
-          fbGet("readUpTo/" + chatId).catch(() => null)
-        ]);
-        if (activeChatUser !== target) return;
-
-        // Update Header Status (Typing / Online / Last Seen)
-        const statusEl = document.getElementById("chatStatusLabel");
-        if (typingTs && (Date.now() - typingTs) < 4500) {
-          statusEl.textContent = "✍️ ටයිප් කරමින් පවතී...";
-        } else if (isUserOnline(target)) {
-          statusEl.textContent = "● Online";
-        } else {
-          const ls = allUsers[target] && allUsers[target].lastSeen;
-          statusEl.textContent = ls ? ("අවසන් වරට: " + formatTime(ls)) : "සෘජු පණිවිඩ";
-        }
-
-        // Update my read receipt
-        if (!document.hidden) {
-          fbPut("readUpTo/" + chatId + "/" + currentUser, Date.now()).catch(() => {});
-          clearUnreadIfNeeded(target);
-        }
-
-        const otherReadAt = (readObj && readObj[target]) ? readObj[target] : 0;
-        const hiddenSet = getHiddenSet();
-
-        if (!msgsObj) {
-          currentMessages = {};
-          if (lastRenderedChatSig !== "EMPTY") {
-            lastRenderedChatSig = "EMPTY";
-            messagesBox.innerHTML = '<div class="empty-state">තවම මැසේජ් නැත. පළමු මැසේජ් එක යවන්න! 👋</div>';
-          }
-          return;
-        }
-
-        const list = Object.keys(msgsObj)
-          .filter(k => !hiddenSet.has(k))
-          .map(k => ({ id: k, ...msgsObj[k] }))
-          .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))
-          .slice(-120);
-
-        currentMessages = {};
-        list.forEach(m => { currentMessages[m.id] = m; });
-
-        if (list.length === 0) {
-          if (lastRenderedChatSig !== "EMPTY_LOCAL_" + localHiddenVersion) {
-            lastRenderedChatSig = "EMPTY_LOCAL_" + localHiddenVersion;
-            messagesBox.innerHTML = '<div class="empty-state">පණිවිඩ හිස් කර ඇත.</div>';
-          }
-          return;
-        }
-
-        const sig = JSON.stringify([
-          list.map(m => [m.id, m.deleted || false, m.reactions || null]),
-          otherReadAt,
-          localHiddenVersion
-        ]);
-        if (sig === lastRenderedChatSig) return;
-
-        const nearBottom = (messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight) < 90;
-        lastRenderedChatSig = sig;
-
-        let lastDate = "";
-        messagesBox.innerHTML = list.map(m => {
-          const isMe = m.from === currentUser;
-          const dateLabel = formatDateLabel(m.timestamp);
-          const dateHtml = (dateLabel && dateLabel !== lastDate) ? (lastDate = dateLabel, `<div class="date-sep">${dateLabel}</div>`) : "";
-
-          let bodyHtml = "";
-          if (m.deleted) {
-            bodyHtml = `<div class="msg-deleted">🚫 මෙම පණිවිඩය මකා දමා ඇත</div>`;
-          } else {
-            const fwdHtml = m.forwarded ? `<div class="msg-fwd">↪️ Forwarded</div>` : "";
-            const quoteHtml = m.replyTo ? `
-              <div class="msg-quote">
-                <div class="msg-quote-user">@${escapeHtml(m.replyTo.from)}</div>
-                <div class="msg-quote-text">${escapeHtml(m.replyTo.text)}</div>
-              </div>` : "";
-            bodyHtml = `${fwdHtml}${quoteHtml}<div>${escapeHtml(m.text)}</div>`;
-          }
-
-          let ticksHtml = "";
-          if (isMe && !m.deleted) {
-            const isSeen = otherReadAt && m.timestamp && otherReadAt >= m.timestamp;
-            ticksHtml = `<span class="ticks ${isSeen ? "seen" : ""}">${isSeen ? "✓✓" : "✓"}</span>`;
-          }
-
-          let reactHtml = "";
-          if (!m.deleted && m.reactions) {
-            const counts = {};
-            Object.values(m.reactions).forEach(em => { counts[em] = (counts[em] || 0) + 1; });
-            const myReact = m.reactions[currentUser];
-            const pills = Object.entries(counts).map(([em, c]) =>
-              `<span class="react-pill ${myReact === em ? "mine" : ""}" data-msg-id="${escapeHtml(m.id)}" data-emoji="${em}">${em}${c > 1 ? " " + c : ""}</span>`
-            ).join("");
-            if (pills) reactHtml = `<div class="msg-reactions">${pills}</div>`;
-          }
-
-          return `${dateHtml}
-            <div class="msg-row ${isMe ? "me" : "them"}">
-              <div class="msg ${isMe ? "me" : "them"}" data-msg-id="${escapeHtml(m.id)}">
-                ${bodyHtml}
-                <div class="msg-meta"><span>${formatTime(m.timestamp)}</span>${ticksHtml}</div>
-              </div>
-              ${reactHtml}
-            </div>`;
-        }).join("");
-
-        if (nearBottom) messagesBox.scrollTop = messagesBox.scrollHeight;
-      } catch (e) {}
+    function updateChatHeaderStatus() {
+      if (!activeChatUser) return;
+      const statusEl = document.getElementById("chatStatusLabel");
+      if (currentTypingTs && (Date.now() - currentTypingTs) < 4500) statusEl.textContent = "✍️ ටයිප් කරමින් පවතී...";
+      else if (isUserOnline(activeChatUser)) statusEl.textContent = "● Online";
+      else {
+        const ls = allUsers[activeChatUser] && allUsers[activeChatUser].lastSeen;
+        statusEl.textContent = ls ? ("අවසන් වරට: " + formatTime(ls)) : "සෘජු පණිවිඩ";
+      }
     }
 
-    messagesBox.addEventListener("scroll", () => {
-      const dist = messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight;
-      scrollBottomBtn.style.display = dist > 140 ? "flex" : "none";
-    });
-    scrollBottomBtn.addEventListener("click", () => {
-      messagesBox.scrollTop = messagesBox.scrollHeight;
-    });
+    function renderChatMessages() {
+      if (!activeChatUser) return;
+      const hiddenSet = getHiddenSet();
+      const keys = Object.keys(currentMessages).filter(k => !hiddenSet.has(k));
+      if (keys.length === 0) {
+        messagesBox.innerHTML = '<div class="empty-state">තවම මැසේජ් නැත. පළමු මැසේජ් එක යවන්න! 👋</div>';
+        return;
+      }
+
+      const list = keys.map(k => ({ id: k, ...currentMessages[k] }))
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      const sig = JSON.stringify([list.map(m => [m.id, m.deleted || false, m.reactions || null]), currentOtherReadAt, localHiddenVersion]);
+      if (sig === lastRenderedChatSig) return;
+      const isFirstLoad = lastRenderedChatSig === "";
+      const nearBottom = (messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight) < 90;
+      lastRenderedChatSig = sig;
+
+      let lastDate = "";
+      messagesBox.innerHTML = list.map(m => {
+        const isMe = m.from === currentUser;
+        const dateLabel = formatDateLabel(m.timestamp);
+        const dateHtml = (dateLabel && dateLabel !== lastDate) ? (lastDate = dateLabel, `<div class="date-sep">${dateLabel}</div>`) : "";
+
+        let bodyHtml = "";
+        if (m.deleted) {
+          bodyHtml = `<div class="msg-deleted">🚫 මෙම පණිවිඩය මකා දමා ඇත</div>`;
+        } else {
+          const fwdHtml = m.forwarded ? `<div class="msg-fwd">↪️ Forwarded</div>` : "";
+          const quoteHtml = m.replyTo ? `<div class="msg-quote"><div class="msg-quote-user">@${escapeHtml(m.replyTo.from)}</div><div class="msg-quote-text">${escapeHtml(m.replyTo.text)}</div></div>` : "";
+          bodyHtml = `${fwdHtml}${quoteHtml}<div>${escapeHtml(m.text)}</div>`;
+        }
+
+        let ticksHtml = "";
+        if (isMe && !m.deleted) {
+          const isSeen = currentOtherReadAt && m.timestamp && currentOtherReadAt >= m.timestamp;
+          ticksHtml = `<span class="ticks ${isSeen ? "seen" : ""}">${isSeen ? "✓✓" : "✓"}</span>`;
+        }
+
+        let reactHtml = "";
+        if (!m.deleted && m.reactions) {
+          const counts = {};
+          Object.values(m.reactions).forEach(em => { counts[em] = (counts[em] || 0) + 1; });
+          const myReact = m.reactions[currentUser];
+          const pills = Object.entries(counts).map(([em, c]) =>
+            `<span class="react-pill ${myReact === em ? "mine" : ""}" data-msg-id="${escapeHtml(m.id)}" data-emoji="${em}">${em}${c > 1 ? " " + c : ""}</span>`
+          ).join("");
+          if (pills) reactHtml = `<div class="msg-reactions">${pills}</div>`;
+        }
+
+        return `${dateHtml}<div class="msg-row ${isMe ? "me" : "them"}"><div class="msg ${isMe ? "me" : "them"}" data-msg-id="${escapeHtml(m.id)}">${bodyHtml}<div class="msg-meta"><span>${formatTime(m.timestamp)}</span>${ticksHtml}</div></div>${reactHtml}</div>`;
+      }).join("");
+
+      if (isFirstLoad || nearBottom) messagesBox.scrollTop = messagesBox.scrollHeight;
+    }
+
+    function detachChatListeners() {
+      if (chatMsgsRef) { chatMsgsRef.off(); chatMsgsRef = null; }
+      if (typingRef) { typingRef.off(); typingRef = null; }
+      if (readRef) { readRef.off(); readRef = null; }
+    }
 
     function openChat(targetUser) {
+      detachChatListeners();
       activeChatUser = targetUser;
-      lastRenderedChatSig = "";
-      replyingTo = null;
-      replyBar.classList.remove("show");
-      emojiBar.classList.remove("show");
+      lastRenderedChatSig = ""; currentMessages = {}; currentTypingTs = 0; currentOtherReadAt = 0;
+      replyingTo = null; replyBar.classList.remove("show"); emojiBar.classList.remove("show");
       document.getElementById("chatUsernameLabel").textContent = "@" + targetUser;
       document.getElementById("chatAvatar").textContent = targetUser[0];
       messagesBox.innerHTML = '<div class="empty-state">මැසේජ් පූරණය වෙමින් පවතී...</div>';
 
+      updateChatHeaderStatus();
       clearUnreadIfNeeded(targetUser);
-      clearInterval(chatTimer);
-      syncChat();
-      chatTimer = setInterval(syncChat, 2000);
+
+      const chatId = getChatId(currentUser, targetUser);
+      if (!document.hidden) db.ref("readUpTo/" + chatId + "/" + currentUser).set(Date.now()).catch(() => {});
+
+      chatMsgsRef = db.ref("chats/" + chatId + "/messages").limitToLast(120);
+      chatMsgsRef.on("value", (snap) => {
+        currentMessages = snap.val() || {};
+        renderChatMessages();
+        if (!document.hidden && activeChatUser === targetUser) {
+          db.ref("readUpTo/" + chatId + "/" + currentUser).set(Date.now()).catch(() => {});
+          clearUnreadIfNeeded(targetUser);
+        }
+      });
+
+      typingRef = db.ref("typing/" + chatId + "/" + targetUser);
+      typingRef.on("value", (snap) => { currentTypingTs = snap.val() || 0; updateChatHeaderStatus(); });
+
+      readRef = db.ref("readUpTo/" + chatId + "/" + targetUser);
+      readRef.on("value", (snap) => { currentOtherReadAt = snap.val() || 0; renderChatMessages(); });
 
       history.pushState({ page: "chat" }, "");
       showScreen(chatScreen);
     }
 
     function closeChat() {
-      clearInterval(chatTimer);
-      chatTimer = null;
-      activeChatUser = null;
-      lastRenderedChatSig = "";
-      replyingTo = null;
-      replyBar.classList.remove("show");
-      emojiBar.classList.remove("show");
+      detachChatListeners();
+      activeChatUser = null; lastRenderedChatSig = ""; replyingTo = null;
+      replyBar.classList.remove("show"); emojiBar.classList.remove("show");
       showScreen(homeScreen);
-      syncHome();
     }
 
-    document.getElementById("backBtn").addEventListener("click", () => {
-      if (history.state && history.state.page === "chat") history.back();
-      else closeChat();
+    messagesBox.addEventListener("scroll", () => {
+      const dist = messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight;
+      scrollBottomBtn.style.display = dist > 140 ? "flex" : "none";
     });
-
+    scrollBottomBtn.addEventListener("click", () => { messagesBox.scrollTop = messagesBox.scrollHeight; });
+    document.getElementById("backBtn").addEventListener("click", () => {
+      if (history.state && history.state.page === "chat") history.back(); else closeChat();
+    });
     window.addEventListener("popstate", () => {
       if (forwardOverlay.classList.contains("show")) forwardOverlay.classList.remove("show");
       else if (actionOverlay.classList.contains("show")) actionOverlay.classList.remove("show");
       else if (chatScreen.classList.contains("active")) closeChat();
     });
-
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && currentUser) {
-        syncHome();
-        if (activeChatUser) syncChat();
+      if (!document.hidden && currentUser && activeChatUser) {
+        const chatId = getChatId(currentUser, activeChatUser);
+        db.ref("readUpTo/" + chatId + "/" + currentUser).set(Date.now()).catch(() => {});
+        clearUnreadIfNeeded(activeChatUser);
       }
     });
 
-    // Clear Chat Locally
     document.getElementById("clearChatBtn").addEventListener("click", () => {
       const ids = Object.keys(currentMessages);
-      if (ids.length === 0) return;
-      if (confirm("මෙම චැට් එකේ සියලු පණිවිඩ ඔබේ දුරකථනයෙන් පමණක් මකා දමන්නද?")) {
+      if (ids.length && confirm("මෙම චැට් එකේ සියලු පණිවිඩ ඔබේ දුරකථනයෙන් පමණක් මකා දමන්නද?")) {
         hideMsgLocally(ids);
-        syncChat();
+        renderChatMessages();
       }
     });
 
-    // Typing Indicator & Emoji Bar
     messageInput.addEventListener("input", () => {
-      if (!currentUser || !activeChatUser) return;
+      if (!currentUser || !activeChatUser || !db) return;
       const now = Date.now();
       if (now - lastTypingPing > 2200) {
         lastTypingPing = now;
-        const chatId = getChatId(currentUser, activeChatUser);
-        fbPut("typing/" + chatId + "/" + currentUser, now).catch(() => {});
+        db.ref("typing/" + getChatId(currentUser, activeChatUser) + "/" + currentUser).set(now).catch(() => {});
       }
     });
-
-    document.getElementById("emojiToggleBtn").addEventListener("click", () => {
-      emojiBar.classList.toggle("show");
-    });
+    document.getElementById("emojiToggleBtn").addEventListener("click", () => emojiBar.classList.toggle("show"));
     emojiBar.addEventListener("click", (e) => {
-      if (e.target.classList.contains("emoji-btn")) {
-        messageInput.value += e.target.textContent;
-        messageInput.focus();
-      }
+      if (e.target.classList.contains("emoji-btn")) { messageInput.value += e.target.textContent; messageInput.focus(); }
     });
+    document.getElementById("replyCancelBtn").addEventListener("click", () => { replyingTo = null; replyBar.classList.remove("show"); });
 
-    document.getElementById("replyCancelBtn").addEventListener("click", () => {
-      replyingTo = null;
-      replyBar.classList.remove("show");
-    });
-
-    // Core Send Function (Used for normal send, reply, and forward)
     async function dispatchMessage(toUser, text, extra = {}) {
       const chatId = getChatId(currentUser, toUser);
-      const now = Date.now();
-      const payload = { from: currentUser, to: toUser, text, timestamp: now, ...extra };
+      const newRef = db.ref("chats/" + chatId + "/messages").push();
+      const msgId = newRef.key, now = firebase.database.ServerValue.TIMESTAMP;
 
-      const res = await fbPost("chats/" + chatId + "/messages", payload);
-      const msgId = (res && res.name) ? res.name : String(now);
-
-      await fbPut("userChats/" + currentUser + "/" + toUser, {
+      await newRef.set({ from: currentUser, to: toUser, text, timestamp: now, ...extra });
+      db.ref("userChats/" + currentUser + "/" + toUser).set({
         lastMessage: "ඔබ: " + text, from: currentUser, msgId, timestamp: now, unreadCount: 0
       });
-
-      const prev = await fbGet("userChats/" + toUser + "/" + currentUser).catch(() => null);
-      const prevUnread = (prev && typeof prev.unreadCount === "number") ? prev.unreadCount : 0;
-
-      await fbPut("userChats/" + toUser + "/" + currentUser, {
-        lastMessage: text, from: currentUser, msgId, timestamp: now, unreadCount: prevUnread + 1
+      db.ref("userChats/" + toUser + "/" + currentUser).update({
+        lastMessage: text, from: currentUser, msgId, timestamp: now, unreadCount: firebase.database.ServerValue.increment(1)
       });
-
       sendRemotePush(toUser, "නව මැසේජ් එකක්: @" + currentUser, text);
     }
 
     messageForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = messageInput.value.trim();
-      if (!text || !activeChatUser || !currentUser) return;
-
+      if (!text || !activeChatUser || !currentUser || !db) return;
       const toUser = activeChatUser;
       const replyData = replyingTo ? { from: replyingTo.from, text: replyingTo.text.slice(0, 120) } : null;
 
-      messageInput.value = "";
-      replyingTo = null;
-      replyBar.classList.remove("show");
-      emojiBar.classList.remove("show");
+      messageInput.value = ""; replyingTo = null;
+      replyBar.classList.remove("show"); emojiBar.classList.remove("show");
       sendBtn.disabled = true;
 
       try {
-        const extra = replyData ? { replyTo: replyData } : {};
-        await dispatchMessage(toUser, text, extra);
-        fbPut("typing/" + getChatId(currentUser, toUser) + "/" + currentUser, 0).catch(() => {});
-        lastRenderedChatSig = "";
-        await syncChat();
+        await dispatchMessage(toUser, text, replyData ? { replyTo: replyData } : {});
+        db.ref("typing/" + getChatId(currentUser, toUser) + "/" + currentUser).set(0).catch(() => {});
         messagesBox.scrollTop = messagesBox.scrollHeight;
       } catch (err) {
         messageInput.value = text;
-        alert("මැසේජ් යැවීමේ දෝෂයක්: " + (err.message || err));
-      } finally {
-        sendBtn.disabled = false;
-      }
+        alert("මැසේජ් යැවීමේ දෝෂයක්: " + err.message);
+      } finally { sendBtn.disabled = false; }
     });
 
-    // Message Tap -> Reactions or Bottom Action Sheet
     messagesBox.addEventListener("click", (e) => {
       const pill = e.target.closest(".react-pill");
-      if (pill) {
-        toggleReaction(pill.getAttribute("data-msg-id"), pill.getAttribute("data-emoji"));
-        return;
-      }
+      if (pill) { toggleReaction(pill.getAttribute("data-msg-id"), pill.getAttribute("data-emoji")); return; }
       const msgEl = e.target.closest(".msg");
       if (!msgEl) return;
-      const id = msgEl.getAttribute("data-msg-id");
-      const m = currentMessages[id];
+      const id = msgEl.getAttribute("data-msg-id"), m = currentMessages[id];
       if (!m) return;
-
-      selectedMsg = m;
-      const isMine = m.from === currentUser;
-      const isDel = !!m.deleted;
-
+      selectedMsg = { id, ...m };
+      const isMine = m.from === currentUser, isDel = !!m.deleted;
       document.getElementById("sheetReacts").style.display = isDel ? "none" : "flex";
       document.getElementById("actReply").style.display = isDel ? "none" : "flex";
       document.getElementById("actForward").style.display = isDel ? "none" : "flex";
       document.getElementById("actCopy").style.display = isDel ? "none" : "flex";
       document.getElementById("actDeleteAll").style.display = (isMine && !isDel) ? "flex" : "none";
-
       actionOverlay.classList.add("show");
     });
 
     async function toggleReaction(msgId, emoji) {
-      if (!activeChatUser || !currentUser) return;
+      if (!activeChatUser || !currentUser || !db) return;
       const m = currentMessages[msgId];
       if (!m || m.deleted) return;
       const chatId = getChatId(currentUser, activeChatUser);
-      const currentEmoji = m.reactions && m.reactions[currentUser];
-      try {
-        if (currentEmoji === emoji) {
-          await fbDel("chats/" + chatId + "/messages/" + msgId + "/reactions/" + currentUser);
-        } else {
-          await fbPut("chats/" + chatId + "/messages/" + msgId + "/reactions/" + currentUser, emoji);
-        }
-        syncChat();
-      } catch (e) {}
+      const ref = db.ref("chats/" + chatId + "/messages/" + msgId + "/reactions/" + currentUser);
+      const cur = m.reactions && m.reactions[currentUser];
+      if (cur === emoji) await ref.remove().catch(() => {});
+      else await ref.set(emoji).catch(() => {});
     }
 
     document.getElementById("sheetReacts").addEventListener("click", (e) => {
       const btn = e.target.closest(".sheet-react-btn");
       if (!btn || !selectedMsg) return;
-      const emoji = btn.getAttribute("data-emoji");
-      const id = selectedMsg.id;
+      const id = selectedMsg.id, emoji = btn.getAttribute("data-emoji");
       actionOverlay.classList.remove("show");
       toggleReaction(id, emoji);
     });
@@ -1247,19 +965,13 @@
       actionOverlay.classList.remove("show");
       if (!selectedMsg) return;
       const text = selectedMsg.text;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      else fallbackCopy(text);
       showToast("පිටපත් කරන ලදී 📋", text);
     });
-
     function fallbackCopy(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
+      const ta = document.createElement("textarea"); ta.value = text;
+      document.body.appendChild(ta); ta.select();
       try { document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta);
     }
@@ -1268,35 +980,27 @@
       actionOverlay.classList.remove("show");
       if (!selectedMsg) return;
       hideMsgLocally([selectedMsg.id]);
-      syncChat();
-      showToast("මකා දමන ලදී", "මෙම පණිවිඩය ඔබේ දුරකථනයෙන් ඉවත් කළා.");
+      renderChatMessages();
+      showToast("මකා දමන ලදී", "ඔබේ දුරකථනයෙන් ඉවත් කළා.");
     });
 
     document.getElementById("actDeleteAll").addEventListener("click", async () => {
       actionOverlay.classList.remove("show");
       if (!selectedMsg || !activeChatUser) return;
-      const m = selectedMsg;
-      const toUser = activeChatUser;
-      const chatId = getChatId(currentUser, toUser);
+      const m = selectedMsg, toUser = activeChatUser, chatId = getChatId(currentUser, toUser);
       try {
-        await fbPatch("chats/" + chatId + "/messages/" + m.id, {
-          deleted: true, text: "", reactions: null, replyTo: null
-        });
+        await db.ref("chats/" + chatId + "/messages/" + m.id).update({ deleted: true, text: "", reactions: null, replyTo: null });
         if (userChats[toUser] && userChats[toUser].msgId === m.id) {
-          fbPatch("userChats/" + currentUser + "/" + toUser, { lastMessage: "🚫 පණිවිඩය මකා දමා ඇත" }).catch(() => {});
-          fbPatch("userChats/" + toUser + "/" + currentUser, { lastMessage: "🚫 පණිවිඩය මකා දමා ඇත" }).catch(() => {});
+          db.ref("userChats/" + currentUser + "/" + toUser + "/lastMessage").set("🚫 පණිවිඩය මකා දමා ඇත");
+          db.ref("userChats/" + toUser + "/" + currentUser + "/lastMessage").set("🚫 පණිවිඩය මකා දමා ඇත");
         }
-        syncChat();
         showToast("සැමගෙන්ම මකන ලදී 🗑️", "පණිවිඩය සම්පූර්ණයෙන් ඉවත් කළා.");
-      } catch (err) {
-        alert("මැකීමට නොහැකි විය: " + err.message);
-      }
+      } catch (err) { alert("මැකීමට නොහැකි විය: " + err.message); }
     });
 
     document.getElementById("actCancel").addEventListener("click", () => actionOverlay.classList.remove("show"));
     actionOverlay.addEventListener("click", (e) => { if (e.target === actionOverlay) actionOverlay.classList.remove("show"); });
 
-    // Forward Logic
     const fwdSearchInput = document.getElementById("fwdSearchInput");
     const fwdUsersList = document.getElementById("fwdUsersList");
     const fwdSendBtn = document.getElementById("fwdSendBtn");
@@ -1304,9 +1008,7 @@
     document.getElementById("actForward").addEventListener("click", () => {
       actionOverlay.classList.remove("show");
       if (!selectedMsg) return;
-      forwardMsgText = selectedMsg.text;
-      forwardSelectedUsers.clear();
-      fwdSearchInput.value = "";
+      forwardMsgText = selectedMsg.text; forwardSelectedUsers.clear(); fwdSearchInput.value = "";
       renderForwardList();
       forwardOverlay.classList.add("show");
     });
@@ -1314,22 +1016,11 @@
     function renderForwardList() {
       const q = fwdSearchInput.value.trim().toLowerCase();
       const users = Object.keys(allUsers).filter(u => u !== currentUser && u.includes(q)).sort();
-      if (users.length === 0) {
-        fwdUsersList.innerHTML = '<div class="empty-state" style="padding:20px;">පරිශීලකයින් නැත.</div>';
-      } else {
-        fwdUsersList.innerHTML = users.map(u => {
+      fwdUsersList.innerHTML = users.length === 0 ? '<div class="empty-state" style="padding:20px;">පරිශීලකයින් නැත.</div>' :
+        users.map(u => {
           const checked = forwardSelectedUsers.has(u);
-          return `
-            <div class="fwd-item" data-user="${escapeHtml(u)}">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <div class="avatar" style="width:36px;height:36px;font-size:14px;">${escapeHtml(u[0])}</div>
-                <span style="font-weight:600;">@${escapeHtml(u)}</span>
-              </div>
-              <div class="fwd-check ${checked ? "checked" : ""}">${checked ? "✓" : ""}</div>
-            </div>
-          `;
+          return `<div class="fwd-item" data-user="${escapeHtml(u)}"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="width:36px;height:36px;font-size:14px;">${escapeHtml(u[0])}</div><span style="font-weight:600;">@${escapeHtml(u)}</span></div><div class="fwd-check ${checked ? "checked" : ""}">${checked ? "✓" : ""}</div></div>`;
         }).join("");
-      }
       fwdSendBtn.disabled = forwardSelectedUsers.size === 0;
       fwdSendBtn.textContent = "යවන්න (" + forwardSelectedUsers.size + ")";
     }
@@ -1339,37 +1030,28 @@
       const item = e.target.closest(".fwd-item");
       if (!item) return;
       const u = item.getAttribute("data-user");
-      if (forwardSelectedUsers.has(u)) forwardSelectedUsers.delete(u);
-      else forwardSelectedUsers.add(u);
+      if (forwardSelectedUsers.has(u)) forwardSelectedUsers.delete(u); else forwardSelectedUsers.add(u);
       renderForwardList();
     });
 
     fwdSendBtn.addEventListener("click", async () => {
       if (forwardSelectedUsers.size === 0 || !forwardMsgText) return;
       const targets = [...forwardSelectedUsers];
-      fwdSendBtn.disabled = true;
-      fwdSendBtn.textContent = "යවමින් පවතී...";
+      fwdSendBtn.disabled = true; fwdSendBtn.textContent = "යවමින් පවතී...";
       try {
-        for (const u of targets) {
-          await dispatchMessage(u, forwardMsgText, { forwarded: true });
-        }
+        for (const u of targets) await dispatchMessage(u, forwardMsgText, { forwarded: true });
         forwardOverlay.classList.remove("show");
         showToast("Forward කරන ලදී ↪️", "පරිශීලකයින් " + targets.length + " දෙනෙක්ට යවන ලදී.");
-        if (targets.includes(activeChatUser)) syncChat();
-      } catch (err) {
-        alert("Forward කිරීමේ දෝෂයක්: " + err.message);
-      } finally {
-        fwdSendBtn.disabled = false;
-      }
+      } catch (err) { alert("Forward කිරීමේ දෝෂයක්: " + err.message); }
+      finally { fwdSendBtn.disabled = false; }
     });
 
     document.getElementById("fwdCloseBtn").addEventListener("click", () => forwardOverlay.classList.remove("show"));
     forwardOverlay.addEventListener("click", (e) => { if (e.target === forwardOverlay) forwardOverlay.classList.remove("show"); });
 
-    // Init
     window.addEventListener("DOMContentLoaded", () => {
       const savedUser = localStorage.getItem("chatme_user");
-      if (savedUser) completeLogin(savedUser);
+      if (savedUser && db) completeLogin(savedUser);
       else checkConnection();
     });
   </script>
