@@ -307,28 +307,8 @@
 
   </div>
 
-  <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-
   <script>
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAJx5VP9X69J-JyHHWs1Oawm74JpjhNrcI",
-      authDomain: "family-chat-4da71.firebaseapp.com",
-      databaseURL: "https://family-chat-4da71-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "family-chat-4da71",
-      storageBucket: "family-chat-4da71.firebasestorage.app",
-      messagingSenderId: "236159273759",
-      appId: "1:236159273759:web:41fb5cde52bc5450a73e2a",
-      measurementId: "G-KKYY73L5BR"
-    };
-
-    let db = null;
-    const sdkReady = typeof firebase !== "undefined";
-    if (sdkReady) {
-      firebase.initializeApp(FIREBASE_CONFIG);
-      db = firebase.database();
-    }
+    const DB_URL = "https://family-chat-4da71-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     let authMode = "login";
     let currentUser = null;
@@ -338,13 +318,18 @@
     let currentMessages = {};
     let seenMsgIds = new Set();
     let initialChatsLoaded = false;
-    let chatMsgsRef = null, typingRef = null, readRef = null;
-    let currentTypingTs = 0, currentOtherReadAt = 0;
+    let homeTimer = null;
+    let chatTimer = null;
+    let lastRenderedUsersSig = "";
     let lastRenderedChatSig = "";
-    let toastTimer = null, toastTargetUser = null;
-    let selectedMsg = null, replyingTo = null;
-    let forwardMsgText = "", forwardSelectedUsers = new Set();
-    let lastTypingPing = 0, localHiddenVersion = 0;
+    let toastTimer = null;
+    let toastTargetUser = null;
+    let selectedMsg = null;
+    let replyingTo = null;
+    let forwardMsgText = "";
+    let forwardSelectedUsers = new Set();
+    let lastTypingPing = 0;
+    let localHiddenVersion = 0;
 
     const authScreen = document.getElementById("authScreen");
     const homeScreen = document.getElementById("homeScreen");
@@ -372,13 +357,6 @@
     const scrollBottomBtn = document.getElementById("scrollBottomBtn");
     const themeBtn = document.getElementById("themeBtn");
 
-    function withTimeout(promise, ms = 10000) {
-      return Promise.race([
-        promise,
-        new Promise((_, rej) => setTimeout(() => rej(new Error("සම්බන්ධ වීම ප්‍රමාදයි! අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.")), ms))
-      ]);
-    }
-
     function applyTheme(theme) {
       document.body.classList.toggle("light", theme === "light");
       themeBtn.textContent = theme === "light" ? "☀️" : "🌙";
@@ -397,6 +375,66 @@
       localStorage.setItem("chatme_hidden_" + currentUser, JSON.stringify([...s]));
       localHiddenVersion++;
     }
+
+    // Fast REST Network Layer (fetch + XHR fallback)
+    function xhrRequest(url, method, bodyStr) {
+      return new Promise((resolve, reject) => {
+        try {
+          const xhr = new XMLHttpRequest();
+          xhr.open(method, url, true);
+          xhr.timeout = 10000;
+          if (bodyStr !== null) xhr.setRequestHeader("Content-Type", "text/plain;charset=UTF-8");
+          xhr.onload = function () {
+            let data = null;
+            try { data = JSON.parse(xhr.responseText); } catch (e) {}
+            if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+            else if (xhr.status === 401 || xhr.status === 403) reject(new Error("Firebase Rules අගුළු දමා ඇත!"));
+            else reject(new Error((data && data.error) || ("Server දෝෂය: " + xhr.status)));
+          };
+          xhr.onerror = () => reject(new Error("ජාල සම්බන්ධතාවය අවහිරයි! Chrome browser එකෙන් link එක open කර බලන්න."));
+          xhr.ontimeout = () => reject(new Error("සම්බන්ධ වීම ප්‍රමාදයි. අන්තර්ජාලය පරීක්ෂා කරන්න."));
+          xhr.send(bodyStr);
+        } catch (e) { reject(e); }
+      });
+    }
+
+    async function fbRequest(path, method = "GET", body = null, query = "") {
+      const url = DB_URL + "/" + path + ".json" + (query ? "?" + query : "");
+      const bodyStr = body !== null ? JSON.stringify(body) : null;
+
+      try {
+        const opts = { method };
+        if (bodyStr !== null) {
+          opts.headers = { "Content-Type": "text/plain;charset=UTF-8" };
+          opts.body = bodyStr;
+        }
+        let timerId = null;
+        if (typeof AbortController !== "undefined") {
+          const ctrl = new AbortController();
+          opts.signal = ctrl.signal;
+          timerId = setTimeout(() => ctrl.abort(), 10000);
+        }
+        const res = await fetch(url, opts);
+        if (timerId) clearTimeout(timerId);
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) throw new Error("Firebase Rules අගුළු දමා ඇත!");
+          throw new Error((data && data.error) || ("Server දෝෂය: " + res.status));
+        }
+        return data;
+      } catch (err) {
+        if (err && err.message && (err.message.indexOf("Firebase Rules") !== -1 || err.message.indexOf("Server දෝෂය") !== -1)) {
+          throw err;
+        }
+        return await xhrRequest(url, method, bodyStr);
+      }
+    }
+
+    const fbGet = (path, query = "") => fbRequest(path, "GET", null, query);
+    const fbPut = (path, data) => fbRequest(path, "PUT", data);
+    const fbPost = (path, data) => fbRequest(path, "POST", data);
+    const fbPatch = (path, data) => fbRequest(path, "PATCH", data);
+    const fbDel = (path) => fbRequest(path, "DELETE");
 
     function escapeHtml(str) {
       return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -533,13 +571,8 @@
     function showAuthError(msg) { authError.textContent = msg; authError.style.display = "block"; }
 
     async function checkConnection() {
-      if (!sdkReady) {
-        connStatus.style.color = "#fca5a5";
-        connStatus.textContent = "🔴 Firebase SDK load වීම අසාර්ථකයි. අන්තර්ජාලය පරීක්ෂා කරන්න.";
-        return;
-      }
       try {
-        await withTimeout(db.ref("users").limitToFirst(1).once("value"), 10000);
+        await fbGet("users", "shallow=true");
         connStatus.style.color = "#34d399";
         connStatus.textContent = "🟢 Database සම්බන්ධයි! දැන් Register හෝ Login විය හැක.";
       } catch (err) {
@@ -551,10 +584,9 @@
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       authError.style.display = "none";
-      if (!db) { showAuthError("Firebase SDK load වී නැත."); return; }
-
       const rawUser = usernameInput.value.trim().toLowerCase();
       const pass = passwordInput.value;
+
       if (!/^[a-z0-9_]{3,20}$/.test(rawUser)) { showAuthError("Username එකට ඉංග්‍රීසි කුඩා අකුරු, ඉලක්කම් සහ _ පමණක් (අකුරු 3-20) යොදන්න."); return; }
       if (pass.length < 4) { showAuthError("Password එක අවම අකුරු 4ක් වත් විය යුතුය."); return; }
 
@@ -562,21 +594,20 @@
       authSubmitBtn.textContent = "රැඳී සිටින්න...";
 
       try {
-        const userRef = db.ref("users/" + rawUser);
-        const snap = await withTimeout(userRef.once("value"), 12000);
+        const existing = await fbGet("users/" + rawUser);
         const passHash = sha256(rawUser + ":" + pass);
 
         if (authMode === "register") {
-          if (snap.exists()) showAuthError("මෙම Username එක දැනටමත් භාවිතයේ ඇත.");
+          if (existing !== null) showAuthError("මෙම Username එක දැනටමත් භාවිතයේ ඇත.");
           else {
-            await withTimeout(userRef.set({
-              username: rawUser, passwordHash: passHash, createdAt: Date.now(), lastSeen: Date.now(), online: true
-            }), 12000);
+            await fbPut("users/" + rawUser, {
+              username: rawUser, passwordHash: passHash, createdAt: Date.now(), lastSeen: Date.now()
+            });
             completeLogin(rawUser);
           }
         } else {
-          if (!snap.exists()) showAuthError("මෙම Username එක ලියාපදිංචි වී නැත.");
-          else if (snap.val().passwordHash !== passHash) showAuthError("Password එක වැරදියි.");
+          if (existing === null) showAuthError("මෙම Username එක ලියාපදිංචි වී නැත.");
+          else if (existing.passwordHash !== passHash) showAuthError("Password එක වැරදියි.");
           else completeLogin(rawUser);
         }
       } catch (err) {
@@ -588,7 +619,6 @@
     });
 
     function completeLogin(username) {
-      if (!db) return;
       currentUser = username;
       localStorage.setItem("chatme_user", username);
       document.getElementById("myUsernameLabel").textContent = "@" + username;
@@ -596,21 +626,18 @@
       requestNotifPermission();
       registerPushUser(username);
       showScreen(homeScreen);
-      startRealtimeListeners();
+      startHomePolling();
     }
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
-      if (db && currentUser) {
-        db.ref("users/" + currentUser).update({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
-        db.ref("users").off();
-        db.ref("userChats/" + currentUser).off();
-      }
-      detachChatListeners();
+      clearInterval(homeTimer); clearInterval(chatTimer);
+      homeTimer = null; chatTimer = null;
       registerPushUser("");
       localStorage.removeItem("chatme_user");
       currentUser = null; activeChatUser = null;
       allUsers = {}; userChats = {}; currentMessages = {};
-      seenMsgIds.clear(); initialChatsLoaded = false; lastRenderedChatSig = "";
+      seenMsgIds.clear(); initialChatsLoaded = false;
+      lastRenderedUsersSig = ""; lastRenderedChatSig = "";
       passwordInput.value = "";
       showScreen(authScreen);
       checkConnection();
@@ -621,52 +648,43 @@
       showDeviceNotification("ChatMe", "Notifications සක්‍රීයයි!");
     });
 
-    function startRealtimeListeners() {
-      if (!db || !currentUser) return;
+    async function syncHome() {
+      if (!currentUser) return;
+      try {
+        fbPatch("users/" + currentUser, { lastSeen: Date.now() }).catch(() => {});
+        const [usersData, chatsData] = await Promise.all([
+          fbGet("users"),
+          fbGet("userChats/" + currentUser)
+        ]);
+        allUsers = usersData || {};
+        userChats = chatsData || {};
 
-      const myStatusRef = db.ref("users/" + currentUser);
-      db.ref(".info/connected").on("value", (snap) => {
-        if (snap.val() === true && currentUser) {
-          myStatusRef.child("online").onDisconnect().set(false);
-          myStatusRef.child("lastSeen").onDisconnect().set(firebase.database.ServerValue.TIMESTAMP);
-          myStatusRef.update({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP });
-        }
-      });
-
-      db.ref("users").on("value", (snap) => {
-        allUsers = snap.val() || {};
-        renderUsersList();
-        if (activeChatUser) updateChatHeaderStatus();
-      });
-
-      const myChatsRef = db.ref("userChats/" + currentUser);
-      myChatsRef.once("value").then((snap) => {
-        userChats = snap.val() || {};
-        Object.values(userChats).forEach(c => { if (c && c.msgId) seenMsgIds.add(c.msgId); });
-        initialChatsLoaded = true;
-        renderUsersList();
-
-        const handleIncoming = (childSnap) => {
-          const other = childSnap.key, data = childSnap.val();
-          userChats[other] = data;
-          renderUsersList();
-          if (initialChatsLoaded && data && data.from !== currentUser && data.msgId && !seenMsgIds.has(data.msgId)) {
-            seenMsgIds.add(data.msgId);
-            if (activeChatUser !== data.from || document.hidden) {
-              showDeviceNotification(data.from, data.lastMessage || "නව පණිවිඩයක්");
+        if (!initialChatsLoaded) {
+          Object.values(userChats).forEach(c => { if (c && c.msgId) seenMsgIds.add(c.msgId); });
+          initialChatsLoaded = true;
+        } else {
+          Object.values(userChats).forEach(data => {
+            if (data && data.from !== currentUser && data.msgId && !seenMsgIds.has(data.msgId)) {
+              seenMsgIds.add(data.msgId);
+              if (activeChatUser !== data.from || document.hidden) {
+                showDeviceNotification(data.from, data.lastMessage || "නව පණිවිඩයක්");
+              }
             }
-          }
-        };
-        myChatsRef.on("child_added", handleIncoming);
-        myChatsRef.on("child_changed", handleIncoming);
-      });
+          });
+        }
+        renderUsersList();
+      } catch (e) {}
+    }
+
+    function startHomePolling() {
+      clearInterval(homeTimer);
+      syncHome();
+      homeTimer = setInterval(syncHome, 2500);
     }
 
     function isUserOnline(u) {
-      const info = allUsers[u];
-      if (!info) return false;
-      if (info.online === true) return true;
-      return info.lastSeen && (Date.now() - info.lastSeen) < 25000;
+      const ls = allUsers[u] && allUsers[u].lastSeen;
+      return ls && (Date.now() - ls) < 20000;
     }
 
     function renderUsersList() {
@@ -677,6 +695,10 @@
         const tb = (userChats[b] && userChats[b].timestamp) || 0;
         return tb !== ta ? tb - ta : a.localeCompare(b);
       });
+
+      const sig = q + "::" + JSON.stringify(usernames.map(u => [u, isUserOnline(u), userChats[u]]));
+      if (sig === lastRenderedUsersSig) return;
+      lastRenderedUsersSig = sig;
 
       if (usernames.length === 0) {
         usersList.innerHTML = '<div class="empty-state">වෙනත් පරිශීලකයින් හමු නොවීය.<br>මිතුරන්ටත් Register වෙන්න කියන්න!</div>';
@@ -715,125 +737,111 @@
     });
 
     function clearUnreadIfNeeded(targetUser) {
-      if (db && currentUser && userChats[targetUser] && userChats[targetUser].unreadCount > 0) {
+      if (currentUser && userChats[targetUser] && userChats[targetUser].unreadCount > 0) {
         userChats[targetUser].unreadCount = 0;
-        db.ref("userChats/" + currentUser + "/" + targetUser + "/unreadCount").set(0).catch(() => {});
+        fbPatch("userChats/" + currentUser + "/" + targetUser, { unreadCount: 0 }).catch(() => {});
       }
     }
 
-    function updateChatHeaderStatus() {
-      if (!activeChatUser) return;
-      const statusEl = document.getElementById("chatStatusLabel");
-      if (currentTypingTs && (Date.now() - currentTypingTs) < 4500) statusEl.textContent = "✍️ ටයිප් කරමින් පවතී...";
-      else if (isUserOnline(activeChatUser)) statusEl.textContent = "● Online";
-      else {
-        const ls = allUsers[activeChatUser] && allUsers[activeChatUser].lastSeen;
-        statusEl.textContent = ls ? ("අවසන් වරට: " + formatTime(ls)) : "සෘජු පණිවිඩ";
-      }
-    }
+    async function syncChat() {
+      if (!currentUser || !activeChatUser) return;
+      const target = activeChatUser;
+      const chatId = getChatId(currentUser, target);
 
-    function renderChatMessages() {
-      if (!activeChatUser) return;
-      const hiddenSet = getHiddenSet();
-      const keys = Object.keys(currentMessages).filter(k => !hiddenSet.has(k));
-      if (keys.length === 0) {
-        messagesBox.innerHTML = '<div class="empty-state">තවම මැසේජ් නැත. පළමු මැසේජ් එක යවන්න! 👋</div>';
-        return;
-      }
+      try {
+        const [msgsObj, typingTs, readObj] = await Promise.all([
+          fbGet("chats/" + chatId + "/messages"),
+          fbGet("typing/" + chatId + "/" + target).catch(() => null),
+          fbGet("readUpTo/" + chatId).catch(() => null)
+        ]);
+        if (activeChatUser !== target) return;
 
-      const list = keys.map(k => ({ id: k, ...currentMessages[k] }))
-        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-
-      const sig = JSON.stringify([list.map(m => [m.id, m.deleted || false, m.reactions || null]), currentOtherReadAt, localHiddenVersion]);
-      if (sig === lastRenderedChatSig) return;
-      const isFirstLoad = lastRenderedChatSig === "";
-      const nearBottom = (messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight) < 90;
-      lastRenderedChatSig = sig;
-
-      let lastDate = "";
-      messagesBox.innerHTML = list.map(m => {
-        const isMe = m.from === currentUser;
-        const dateLabel = formatDateLabel(m.timestamp);
-        const dateHtml = (dateLabel && dateLabel !== lastDate) ? (lastDate = dateLabel, `<div class="date-sep">${dateLabel}</div>`) : "";
-
-        let bodyHtml = "";
-        if (m.deleted) {
-          bodyHtml = `<div class="msg-deleted">🚫 මෙම පණිවිඩය මකා දමා ඇත</div>`;
-        } else {
-          const fwdHtml = m.forwarded ? `<div class="msg-fwd">↪️ Forwarded</div>` : "";
-          const quoteHtml = m.replyTo ? `<div class="msg-quote"><div class="msg-quote-user">@${escapeHtml(m.replyTo.from)}</div><div class="msg-quote-text">${escapeHtml(m.replyTo.text)}</div></div>` : "";
-          bodyHtml = `${fwdHtml}${quoteHtml}<div>${escapeHtml(m.text)}</div>`;
+        const statusEl = document.getElementById("chatStatusLabel");
+        if (typingTs && (Date.now() - typingTs) < 4500) statusEl.textContent = "✍️ ටයිප් කරමින් පවතී...";
+        else if (isUserOnline(target)) statusEl.textContent = "● Online";
+        else {
+          const ls = allUsers[target] && allUsers[target].lastSeen;
+          statusEl.textContent = ls ? ("අවසන් වරට: " + formatTime(ls)) : "සෘජු පණිවිඩ";
         }
 
-        let ticksHtml = "";
-        if (isMe && !m.deleted) {
-          const isSeen = currentOtherReadAt && m.timestamp && currentOtherReadAt >= m.timestamp;
-          ticksHtml = `<span class="ticks ${isSeen ? "seen" : ""}">${isSeen ? "✓✓" : "✓"}</span>`;
+        if (!document.hidden) {
+          fbPut("readUpTo/" + chatId + "/" + currentUser, Date.now()).catch(() => {});
+          clearUnreadIfNeeded(target);
         }
 
-        let reactHtml = "";
-        if (!m.deleted && m.reactions) {
-          const counts = {};
-          Object.values(m.reactions).forEach(em => { counts[em] = (counts[em] || 0) + 1; });
-          const myReact = m.reactions[currentUser];
-          const pills = Object.entries(counts).map(([em, c]) =>
-            `<span class="react-pill ${myReact === em ? "mine" : ""}" data-msg-id="${escapeHtml(m.id)}" data-emoji="${em}">${em}${c > 1 ? " " + c : ""}</span>`
-          ).join("");
-          if (pills) reactHtml = `<div class="msg-reactions">${pills}</div>`;
+        const otherReadAt = (readObj && readObj[target]) ? readObj[target] : 0;
+        const hiddenSet = getHiddenSet();
+
+        if (!msgsObj) {
+          currentMessages = {};
+          if (lastRenderedChatSig !== "EMPTY") {
+            lastRenderedChatSig = "EMPTY";
+            messagesBox.innerHTML = '<div class="empty-state">තවම මැසේජ් නැත. පළමු මැසේජ් එක යවන්න! 👋</div>';
+          }
+          return;
         }
 
-        return `${dateHtml}<div class="msg-row ${isMe ? "me" : "them"}"><div class="msg ${isMe ? "me" : "them"}" data-msg-id="${escapeHtml(m.id)}">${bodyHtml}<div class="msg-meta"><span>${formatTime(m.timestamp)}</span>${ticksHtml}</div></div>${reactHtml}</div>`;
-      }).join("");
+        const list = Object.keys(msgsObj)
+          .filter(k => !hiddenSet.has(k))
+          .map(k => ({ id: k, ...msgsObj[k] }))
+          .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))
+          .slice(-120);
 
-      if (isFirstLoad || nearBottom) messagesBox.scrollTop = messagesBox.scrollHeight;
-    }
+        currentMessages = {};
+        list.forEach(m => { currentMessages[m.id] = m; });
 
-    function detachChatListeners() {
-      if (chatMsgsRef) { chatMsgsRef.off(); chatMsgsRef = null; }
-      if (typingRef) { typingRef.off(); typingRef = null; }
-      if (readRef) { readRef.off(); readRef = null; }
-    }
-
-    function openChat(targetUser) {
-      detachChatListeners();
-      activeChatUser = targetUser;
-      lastRenderedChatSig = ""; currentMessages = {}; currentTypingTs = 0; currentOtherReadAt = 0;
-      replyingTo = null; replyBar.classList.remove("show"); emojiBar.classList.remove("show");
-      document.getElementById("chatUsernameLabel").textContent = "@" + targetUser;
-      document.getElementById("chatAvatar").textContent = targetUser[0];
-      messagesBox.innerHTML = '<div class="empty-state">මැසේජ් පූරණය වෙමින් පවතී...</div>';
-
-      updateChatHeaderStatus();
-      clearUnreadIfNeeded(targetUser);
-
-      const chatId = getChatId(currentUser, targetUser);
-      if (!document.hidden) db.ref("readUpTo/" + chatId + "/" + currentUser).set(Date.now()).catch(() => {});
-
-      chatMsgsRef = db.ref("chats/" + chatId + "/messages").limitToLast(120);
-      chatMsgsRef.on("value", (snap) => {
-        currentMessages = snap.val() || {};
-        renderChatMessages();
-        if (!document.hidden && activeChatUser === targetUser) {
-          db.ref("readUpTo/" + chatId + "/" + currentUser).set(Date.now()).catch(() => {});
-          clearUnreadIfNeeded(targetUser);
+        if (list.length === 0) {
+          if (lastRenderedChatSig !== "EMPTY_LOCAL_" + localHiddenVersion) {
+            lastRenderedChatSig = "EMPTY_LOCAL_" + localHiddenVersion;
+            messagesBox.innerHTML = '<div class="empty-state">පණිවිඩ හිස් කර ඇත.</div>';
+          }
+          return;
         }
-      });
 
-      typingRef = db.ref("typing/" + chatId + "/" + targetUser);
-      typingRef.on("value", (snap) => { currentTypingTs = snap.val() || 0; updateChatHeaderStatus(); });
+        const sig = JSON.stringify([list.map(m => [m.id, m.deleted || false, m.reactions || null]), otherReadAt, localHiddenVersion]);
+        if (sig === lastRenderedChatSig) return;
 
-      readRef = db.ref("readUpTo/" + chatId + "/" + targetUser);
-      readRef.on("value", (snap) => { currentOtherReadAt = snap.val() || 0; renderChatMessages(); });
+        const isFirstLoad = lastRenderedChatSig === "";
+        const nearBottom = (messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight) < 90;
+        lastRenderedChatSig = sig;
 
-      history.pushState({ page: "chat" }, "");
-      showScreen(chatScreen);
-    }
+        let lastDate = "";
+        messagesBox.innerHTML = list.map(m => {
+          const isMe = m.from === currentUser;
+          const dateLabel = formatDateLabel(m.timestamp);
+          const dateHtml = (dateLabel && dateLabel !== lastDate) ? (lastDate = dateLabel, `<div class="date-sep">${dateLabel}</div>`) : "";
 
-    function closeChat() {
-      detachChatListeners();
-      activeChatUser = null; lastRenderedChatSig = ""; replyingTo = null;
-      replyBar.classList.remove("show"); emojiBar.classList.remove("show");
-      showScreen(homeScreen);
+          let bodyHtml = "";
+          if (m.deleted) {
+            bodyHtml = `<div class="msg-deleted">🚫 මෙම පණිවිඩය මකා දමා ඇත</div>`;
+          } else {
+            const fwdHtml = m.forwarded ? `<div class="msg-fwd">↪️ Forwarded</div>` : "";
+            const quoteHtml = m.replyTo ? `<div class="msg-quote"><div class="msg-quote-user">@${escapeHtml(m.replyTo.from)}</div><div class="msg-quote-text">${escapeHtml(m.replyTo.text)}</div></div>` : "";
+            bodyHtml = `${fwdHtml}${quoteHtml}<div>${escapeHtml(m.text)}</div>`;
+          }
+
+          let ticksHtml = "";
+          if (isMe && !m.deleted) {
+            const isSeen = otherReadAt && m.timestamp && otherReadAt >= m.timestamp;
+            ticksHtml = `<span class="ticks ${isSeen ? "seen" : ""}">${isSeen ? "✓✓" : "✓"}</span>`;
+          }
+
+          let reactHtml = "";
+          if (!m.deleted && m.reactions) {
+            const counts = {};
+            Object.values(m.reactions).forEach(em => { counts[em] = (counts[em] || 0) + 1; });
+            const myReact = m.reactions[currentUser];
+            const pills = Object.entries(counts).map(([em, c]) =>
+              `<span class="react-pill ${myReact === em ? "mine" : ""}" data-msg-id="${escapeHtml(m.id)}" data-emoji="${em}">${em}${c > 1 ? " " + c : ""}</span>`
+            ).join("");
+            if (pills) reactHtml = `<div class="msg-reactions">${pills}</div>`;
+          }
+
+          return `${dateHtml}<div class="msg-row ${isMe ? "me" : "them"}"><div class="msg ${isMe ? "me" : "them"}" data-msg-id="${escapeHtml(m.id)}">${bodyHtml}<div class="msg-meta"><span>${formatTime(m.timestamp)}</span>${ticksHtml}</div></div>${reactHtml}</div>`;
+        }).join("");
+
+        if (isFirstLoad || nearBottom) messagesBox.scrollTop = messagesBox.scrollHeight;
+      } catch (e) {}
     }
 
     messagesBox.addEventListener("scroll", () => {
@@ -841,6 +849,32 @@
       scrollBottomBtn.style.display = dist > 140 ? "flex" : "none";
     });
     scrollBottomBtn.addEventListener("click", () => { messagesBox.scrollTop = messagesBox.scrollHeight; });
+
+    function openChat(targetUser) {
+      activeChatUser = targetUser;
+      lastRenderedChatSig = ""; currentMessages = {};
+      replyingTo = null; replyBar.classList.remove("show"); emojiBar.classList.remove("show");
+      document.getElementById("chatUsernameLabel").textContent = "@" + targetUser;
+      document.getElementById("chatAvatar").textContent = targetUser[0];
+      messagesBox.innerHTML = '<div class="empty-state">මැසේජ් පූරණය වෙමින් පවතී...</div>';
+
+      clearUnreadIfNeeded(targetUser);
+      clearInterval(chatTimer);
+      syncChat();
+      chatTimer = setInterval(syncChat, 2000);
+
+      history.pushState({ page: "chat" }, "");
+      showScreen(chatScreen);
+    }
+
+    function closeChat() {
+      clearInterval(chatTimer); chatTimer = null;
+      activeChatUser = null; lastRenderedChatSig = ""; replyingTo = null;
+      replyBar.classList.remove("show"); emojiBar.classList.remove("show");
+      showScreen(homeScreen);
+      syncHome();
+    }
+
     document.getElementById("backBtn").addEventListener("click", () => {
       if (history.state && history.state.page === "chat") history.back(); else closeChat();
     });
@@ -850,27 +884,23 @@
       else if (chatScreen.classList.contains("active")) closeChat();
     });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && currentUser && activeChatUser) {
-        const chatId = getChatId(currentUser, activeChatUser);
-        db.ref("readUpTo/" + chatId + "/" + currentUser).set(Date.now()).catch(() => {});
-        clearUnreadIfNeeded(activeChatUser);
-      }
+      if (!document.hidden && currentUser) { syncHome(); if (activeChatUser) syncChat(); }
     });
 
     document.getElementById("clearChatBtn").addEventListener("click", () => {
       const ids = Object.keys(currentMessages);
       if (ids.length && confirm("මෙම චැට් එකේ සියලු පණිවිඩ ඔබේ දුරකථනයෙන් පමණක් මකා දමන්නද?")) {
         hideMsgLocally(ids);
-        renderChatMessages();
+        syncChat();
       }
     });
 
     messageInput.addEventListener("input", () => {
-      if (!currentUser || !activeChatUser || !db) return;
+      if (!currentUser || !activeChatUser) return;
       const now = Date.now();
       if (now - lastTypingPing > 2200) {
         lastTypingPing = now;
-        db.ref("typing/" + getChatId(currentUser, activeChatUser) + "/" + currentUser).set(now).catch(() => {});
+        fbPut("typing/" + getChatId(currentUser, activeChatUser) + "/" + currentUser, now).catch(() => {});
       }
     });
     document.getElementById("emojiToggleBtn").addEventListener("click", () => emojiBar.classList.toggle("show"));
@@ -881,15 +911,19 @@
 
     async function dispatchMessage(toUser, text, extra = {}) {
       const chatId = getChatId(currentUser, toUser);
-      const newRef = db.ref("chats/" + chatId + "/messages").push();
-      const msgId = newRef.key, now = firebase.database.ServerValue.TIMESTAMP;
+      const now = Date.now();
+      const res = await fbPost("chats/" + chatId + "/messages", { from: currentUser, to: toUser, text, timestamp: now, ...extra });
+      const msgId = (res && res.name) ? res.name : String(now);
 
-      await newRef.set({ from: currentUser, to: toUser, text, timestamp: now, ...extra });
-      db.ref("userChats/" + currentUser + "/" + toUser).set({
+      await fbPut("userChats/" + currentUser + "/" + toUser, {
         lastMessage: "ඔබ: " + text, from: currentUser, msgId, timestamp: now, unreadCount: 0
       });
-      db.ref("userChats/" + toUser + "/" + currentUser).update({
-        lastMessage: text, from: currentUser, msgId, timestamp: now, unreadCount: firebase.database.ServerValue.increment(1)
+
+      const prev = await fbGet("userChats/" + toUser + "/" + currentUser).catch(() => null);
+      const prevUnread = (prev && typeof prev.unreadCount === "number") ? prev.unreadCount : 0;
+
+      await fbPut("userChats/" + toUser + "/" + currentUser, {
+        lastMessage: text, from: currentUser, msgId, timestamp: now, unreadCount: prevUnread + 1
       });
       sendRemotePush(toUser, "නව මැසේජ් එකක්: @" + currentUser, text);
     }
@@ -897,7 +931,7 @@
     messageForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = messageInput.value.trim();
-      if (!text || !activeChatUser || !currentUser || !db) return;
+      if (!text || !activeChatUser || !currentUser) return;
       const toUser = activeChatUser;
       const replyData = replyingTo ? { from: replyingTo.from, text: replyingTo.text.slice(0, 120) } : null;
 
@@ -907,11 +941,13 @@
 
       try {
         await dispatchMessage(toUser, text, replyData ? { replyTo: replyData } : {});
-        db.ref("typing/" + getChatId(currentUser, toUser) + "/" + currentUser).set(0).catch(() => {});
+        fbPut("typing/" + getChatId(currentUser, toUser) + "/" + currentUser, 0).catch(() => {});
+        lastRenderedChatSig = "";
+        await syncChat();
         messagesBox.scrollTop = messagesBox.scrollHeight;
       } catch (err) {
         messageInput.value = text;
-        alert("මැසේජ් යැවීමේ දෝෂයක්: " + err.message);
+        alert("මැසේජ් යැවීමේ දෝෂයක්: " + (err.message || err));
       } finally { sendBtn.disabled = false; }
     });
 
@@ -922,7 +958,7 @@
       if (!msgEl) return;
       const id = msgEl.getAttribute("data-msg-id"), m = currentMessages[id];
       if (!m) return;
-      selectedMsg = { id, ...m };
+      selectedMsg = m;
       const isMine = m.from === currentUser, isDel = !!m.deleted;
       document.getElementById("sheetReacts").style.display = isDel ? "none" : "flex";
       document.getElementById("actReply").style.display = isDel ? "none" : "flex";
@@ -933,14 +969,16 @@
     });
 
     async function toggleReaction(msgId, emoji) {
-      if (!activeChatUser || !currentUser || !db) return;
+      if (!activeChatUser || !currentUser) return;
       const m = currentMessages[msgId];
       if (!m || m.deleted) return;
       const chatId = getChatId(currentUser, activeChatUser);
-      const ref = db.ref("chats/" + chatId + "/messages/" + msgId + "/reactions/" + currentUser);
       const cur = m.reactions && m.reactions[currentUser];
-      if (cur === emoji) await ref.remove().catch(() => {});
-      else await ref.set(emoji).catch(() => {});
+      try {
+        if (cur === emoji) await fbDel("chats/" + chatId + "/messages/" + msgId + "/reactions/" + currentUser);
+        else await fbPut("chats/" + chatId + "/messages/" + msgId + "/reactions/" + currentUser, emoji);
+        syncChat();
+      } catch (e) {}
     }
 
     document.getElementById("sheetReacts").addEventListener("click", (e) => {
@@ -980,7 +1018,7 @@
       actionOverlay.classList.remove("show");
       if (!selectedMsg) return;
       hideMsgLocally([selectedMsg.id]);
-      renderChatMessages();
+      syncChat();
       showToast("මකා දමන ලදී", "ඔබේ දුරකථනයෙන් ඉවත් කළා.");
     });
 
@@ -989,11 +1027,12 @@
       if (!selectedMsg || !activeChatUser) return;
       const m = selectedMsg, toUser = activeChatUser, chatId = getChatId(currentUser, toUser);
       try {
-        await db.ref("chats/" + chatId + "/messages/" + m.id).update({ deleted: true, text: "", reactions: null, replyTo: null });
+        await fbPatch("chats/" + chatId + "/messages/" + m.id, { deleted: true, text: "", reactions: null, replyTo: null });
         if (userChats[toUser] && userChats[toUser].msgId === m.id) {
-          db.ref("userChats/" + currentUser + "/" + toUser + "/lastMessage").set("🚫 පණිවිඩය මකා දමා ඇත");
-          db.ref("userChats/" + toUser + "/" + currentUser + "/lastMessage").set("🚫 පණිවිඩය මකා දමා ඇත");
+          fbPatch("userChats/" + currentUser + "/" + toUser, { lastMessage: "🚫 පණිවිඩය මකා දමා ඇත" }).catch(() => {});
+          fbPatch("userChats/" + toUser + "/" + currentUser, { lastMessage: "🚫 පණිවිඩය මකා දමා ඇත" }).catch(() => {});
         }
+        syncChat();
         showToast("සැමගෙන්ම මකන ලදී 🗑️", "පණිවිඩය සම්පූර්ණයෙන් ඉවත් කළා.");
       } catch (err) { alert("මැකීමට නොහැකි විය: " + err.message); }
     });
@@ -1042,6 +1081,7 @@
         for (const u of targets) await dispatchMessage(u, forwardMsgText, { forwarded: true });
         forwardOverlay.classList.remove("show");
         showToast("Forward කරන ලදී ↪️", "පරිශීලකයින් " + targets.length + " දෙනෙක්ට යවන ලදී.");
+        if (targets.includes(activeChatUser)) syncChat();
       } catch (err) { alert("Forward කිරීමේ දෝෂයක්: " + err.message); }
       finally { fwdSendBtn.disabled = false; }
     });
@@ -1051,7 +1091,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const savedUser = localStorage.getItem("chatme_user");
-      if (savedUser && db) completeLogin(savedUser);
+      if (savedUser) completeLogin(savedUser);
       else checkConnection();
     });
   </script>
